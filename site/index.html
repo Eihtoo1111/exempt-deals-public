@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<!-- =====================================================================
+     index.html — the page layout (what is on the page, top to bottom)
+
+       1. Demo-data banner     yellow bar, only shown with sample data
+       2. Header               title + "Updated <date>"
+       3. Filters              search box and dropdowns
+       4. Summary boxes        4 headline numbers
+       5. Charts               by year + by province
+       6. Deals table          sortable list with Previous/Next pages
+       7. Footnote             currency + disclaimer text
+       8. Deal pop-up          details shown when a row is clicked
+       9. Tooltip              small box shown when hovering a chart bar
+
+     Looks (colours, spacing) live in styles.css.
+     Behaviour (filtering, charts, table) lives in app.js.
+     Elements with an id="..." are filled in or read by app.js —
+     if you rename an id here, rename it in app.js too.
+     ===================================================================== -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Browser-tab title and the summary search engines show -->
+  <title>Exempt Financings Explorer</title>
+  <meta name="description" content="Search closed exempt-market financings in Canada: issuers, deal sizes, exemptions, jurisdictions and advisors.">
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- 1. DEMO-DATA BANNER: hidden unless deals.json says "sample": true -->
+  <div id="sample-banner" class="banner" hidden>
+    Demo data: every company and firm name here is fictional.
+  </div>
+
+
+  <!-- 2. HEADER: page title; app.js fills in the "Updated" date -->
+  <header class="page-head">
+    <div class="wrap">
+      <h1>Exempt Financings Explorer</h1>
+      <p class="sub">
+        Closed exempt-market financings compiled from public filings.
+        <span id="updated"></span>
+      </p>
+    </div>
+  </header>
+
+
+  <main class="wrap">
+
+    <!-- 3. FILTERS: app.js fills the dropdown options from the data.
+         Changing any of these redraws the numbers, charts and table. -->
+    <section class="filters" aria-label="Filters">
+      <label class="f-search">
+        <span>Search</span>
+        <input id="f-q" type="search" placeholder="Issuer, deal or advisor" autocomplete="off">
+      </label>
+
+      <label><span>From</span>      <select id="f-from"></select></label>
+      <label><span>To</span>        <select id="f-to"></select></label>
+      <label><span>Province</span>  <select id="f-prov"><option value="">All</option></select></label>
+      <label><span>Sector</span>    <select id="f-sector"><option value="">All</option></select></label>
+      <label><span>Deal type</span> <select id="f-type"><option value="">All</option></select></label>
+      <label><span>Exemption</span> <select id="f-exm"><option value="">All</option></select></label>
+
+      <button id="f-reset" type="button" class="btn-ghost">Reset</button>
+    </section>
+
+
+    <!-- 4. SUMMARY BOXES: app.js writes the numbers into the k-... ids -->
+    <section class="kpis" aria-label="Summary">
+      <div class="kpi">
+        <span class="kpi-label">Deals</span>
+        <span class="kpi-value" id="k-deals">–</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-label">Capital raised (CAD)</span>
+        <span class="kpi-value" id="k-total">–</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-label">Median deal size</span>
+        <span class="kpi-value" id="k-median">–</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-label">Issuers</span>
+        <span class="kpi-value" id="k-issuers">–</span>
+      </div>
+    </section>
+
+
+    <!-- 5. CHARTS: app.js draws each chart inside its chart-... box.
+         "Show data" opens the same numbers as a plain table. -->
+    <section class="charts">
+
+      <figure class="card">
+        <figcaption>
+          <h2>Capital raised by year</h2>
+          <p class="hint">CAD. Click a year to filter.</p>
+        </figcaption>
+        <div id="chart-year" class="chart" role="img"></div>
+        <details class="chart-data">
+          <summary>Show data</summary>
+          <div id="table-year"></div>
+        </details>
+      </figure>
+
+      <figure class="card">
+        <figcaption>
+          <h2>Capital raised by issuer province</h2>
+          <p class="hint">Top 10, CAD. Click a bar to filter.</p>
+        </figcaption>
+        <div id="chart-prov" class="chart" role="img"></div>
+        <details class="chart-data">
+          <summary>Show data</summary>
+          <div id="table-prov"></div>
+        </details>
+      </figure>
+
+    </section>
+
+
+    <!-- 6. DEALS TABLE: app.js fills <tbody> with 25 rows per page.
+         data-sort="..." is the deals.json field each column sorts by. -->
+    <section class="card deals" aria-labelledby="deals-h">
+      <div class="deals-head">
+        <h2 id="deals-h">Deals</h2>
+        <span id="result-count" class="muted"></span>
+      </div>
+
+      <div class="table-scroll">
+        <table id="deals-table">
+          <thead>
+            <tr>
+              <th data-sort="date" aria-sort="descending"><button type="button">Close date</button></th>
+              <th data-sort="issuer">  <button type="button">Issuer</button></th>
+              <th data-sort="province"><button type="button">Province</button></th>
+              <th data-sort="sector">  <button type="button">Sector</button></th>
+              <th data-sort="type">    <button type="button">Type</button></th>
+              <th data-sort="exchange"><button type="button">Exchange</button></th>
+              <th data-sort="size_cad" class="num"><button type="button">Size (CAD)</button></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <nav class="pager" aria-label="Pages">
+        <button id="p-prev" type="button" class="btn-ghost">Previous</button>
+        <span id="p-info" class="muted"></span>
+        <button id="p-next" type="button" class="btn-ghost">Next</button>
+      </nav>
+    </section>
+
+
+    <!-- 7. FOOTNOTE: edit this text to CPE's official disclaimer -->
+    <p class="footnote">
+      Amounts in Canadian dollars, converted at the rate recorded for each deal. Figures come from public
+      exempt distribution filings and may be revised. This is not investment advice.
+    </p>
+
+  </main>
+
+
+  <!-- 8. DEAL POP-UP: app.js fills #deal-detail and opens it; × closes it -->
+  <dialog id="deal-dialog" aria-labelledby="d-title">
+    <form method="dialog" class="dlg-close">
+      <button type="submit" aria-label="Close">×</button>
+    </form>
+    <div id="deal-detail"></div>
+  </dialog>
+
+
+  <!-- 9. TOOLTIP: moved next to the mouse by app.js when hovering a bar -->
+  <div id="tooltip" class="tooltip" role="status" hidden></div>
+
+
+  <!-- Load the behaviour last so the page above exists first -->
+  <script src="app.js" defer></script>
+</body>
+</html>

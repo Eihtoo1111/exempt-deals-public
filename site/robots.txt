@@ -1,0 +1,4 @@
+# Search engines may index the pages. Polite crawlers skip the raw data file.
+# (robots.txt is a request, not a lock: bad bots ignore it; Cloudflare rules do the blocking.)
+User-agent: *
+Disallow: /data/

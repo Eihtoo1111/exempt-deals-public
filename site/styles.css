@@ -1,0 +1,484 @@
+/* =====================================================================
+   styles.css — how the page looks
+
+     1. Colours            light mode, then dark mode
+     2. Page basics        font, background, page width
+     3. Banner & header
+     4. Filters & buttons
+     5. Summary boxes
+     6. Cards & charts
+     7. Deals table
+     8. Tooltip
+     9. Deal pop-up
+    10. Small screens      phone / tablet adjustments
+
+   To change a colour everywhere, change it once in section 1.
+   ===================================================================== */
+
+
+/* ---------------------------------------------------------------------
+   1. COLOURS
+   Each line is a named colour used further down as var(--name).
+   --------------------------------------------------------------------- */
+
+/* Light mode (default) */
+:root {
+  color-scheme: light;
+  --bg: #f6f7f9;             /* page background */
+  --surface: #ffffff;        /* cards, boxes */
+  --border: #e3e6ea;         /* card and input outlines */
+  --grid: #eceef1;           /* chart grid lines, row hover */
+  --text: #191919;           /* main text */
+  --text-2: #5f6368;         /* secondary / grey text */
+  --accent: #1757ac;         /* keyboard focus outline */
+  --series: #257de0;         /* chart bars */
+  --series-hover: #1b64be;   /* chart bar when hovered or selected */
+  --banner-bg: #fff4d6;      /* demo-data banner */
+  --banner-text: #5c4300;
+  --radius: 10px;            /* corner roundness of cards */
+}
+
+/* Dark mode: used automatically when the visitor's device is in dark mode */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #121212;
+    --surface: #191919;
+    --border: #2c2c2c;
+    --grid: #262626;
+    --text: #efefef;
+    --text-2: #9c9c9c;
+    --accent: #84b9f3;
+    --series: #338ced;
+    --series-hover: #6aabf1;
+    --banner-bg: #3a2e05;
+    --banner-text: #f5dc93;
+  }
+}
+
+
+/* ---------------------------------------------------------------------
+   2. PAGE BASICS
+   --------------------------------------------------------------------- */
+
+* {
+  box-sizing: border-box;        /* widths include padding — easier sizing */
+}
+
+body {
+  margin: 0;
+  font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* Centres the content and stops it getting too wide on big screens */
+.wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+h1, h2 {
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+h1 { font-size: 26px; }
+h2 { font-size: 15px; font-weight: 600; }
+
+/* Grey helper text */
+.muted, .hint, .sub {
+  color: var(--text-2);
+}
+.hint {
+  margin: 2px 0 0;
+  font-size: 13px;
+}
+
+
+/* ---------------------------------------------------------------------
+   3. BANNER & HEADER
+   --------------------------------------------------------------------- */
+
+/* Yellow "Demo data" bar at the very top */
+.banner {
+  background: var(--banner-bg);
+  color: var(--banner-text);
+  text-align: center;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.page-head {
+  padding: 28px 0 18px;
+}
+.sub {
+  margin: 6px 0 0;
+}
+
+
+/* ---------------------------------------------------------------------
+   4. FILTERS & BUTTONS
+   --------------------------------------------------------------------- */
+
+/* The white box holding the search + dropdowns; wraps onto new lines */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-end;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+}
+
+/* Each filter: small label on top, box underneath */
+.filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+/* The search box stretches to fill spare space */
+.filters .f-search {
+  flex: 1 1 220px;
+}
+
+.filters input,
+.filters select {
+  font: inherit;
+  font-size: 14px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 7px 9px;
+  min-width: 0;
+}
+.filters select {
+  max-width: 210px;
+}
+
+/* Blue outline when using the keyboard (Tab key) */
+.filters input:focus-visible,
+.filters select:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* Outlined buttons: Reset, Previous, Next */
+.btn-ghost {
+  font: inherit;
+  font-size: 14px;
+  color: var(--text);
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 7px 12px;
+}
+.btn-ghost:hover:not(:disabled) {
+  background: var(--grid);
+}
+.btn-ghost:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+
+/* ---------------------------------------------------------------------
+   5. SUMMARY BOXES (4 across)
+   --------------------------------------------------------------------- */
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 14px 0;
+}
+
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+
+.kpi-label {
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.kpi-value {
+  font-size: 28px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;   /* digits line up evenly */
+}
+
+
+/* ---------------------------------------------------------------------
+   6. CARDS & CHARTS
+   --------------------------------------------------------------------- */
+
+/* Any white box with a border */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin: 0;
+}
+
+/* Two charts side by side */
+.charts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.chart {
+  margin-top: 10px;
+}
+
+/* The chart drawing scales to the card's width */
+.chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Chart parts (the class names are set in app.js) */
+.chart .grid line { stroke: var(--grid); }                       /* grid lines */
+.chart .axis text,
+.chart .lbl { fill: var(--text-2); font-size: 12px; font-variant-numeric: tabular-nums; }  /* small labels */
+.chart .lbl-strong { fill: var(--text); font-size: 12px; }       /* province names */
+.chart .bar { fill: var(--series); cursor: pointer; }            /* bars */
+.chart .hit { fill: transparent; cursor: pointer; }              /* invisible click area */
+.chart g.hover .bar,
+.chart .bar.active { fill: var(--series-hover); }                /* hovered / selected bar */
+.chart .empty { fill: var(--text-2); font-size: 13px; }          /* "No deals match" */
+
+/* "Show data" under each chart */
+.chart-data {
+  margin-top: 8px;
+  font-size: 13px;
+}
+.chart-data summary {
+  cursor: pointer;
+  color: var(--text-2);
+}
+.chart-data table {
+  margin-top: 6px;
+}
+
+
+/* ---------------------------------------------------------------------
+   7. DEALS TABLE
+   --------------------------------------------------------------------- */
+
+/* "Deals   52 matching" line */
+.deals-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+/* Lets the table scroll sideways on narrow screens */
+.table-scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+th, td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;           /* keep each cell on one line */
+}
+
+/* Issuer names may wrap onto two lines */
+td.issuer {
+  white-space: normal;
+  min-width: 220px;
+}
+
+/* Numbers line up on the right */
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Column headers */
+th {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+/* Header buttons look like plain text but are clickable for sorting */
+th button {
+  all: unset;
+  cursor: pointer;
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+
+/* Sort arrow on the sorted column */
+th[aria-sort="ascending"] button::after  { content: "▲"; font-size: 9px; }
+th[aria-sort="descending"] button::after { content: "▼"; font-size: 9px; }
+
+/* Rows highlight on hover and are clickable */
+tbody tr {
+  cursor: pointer;
+}
+tbody tr:hover,
+tbody tr:focus-visible {
+  background: var(--grid);
+  outline: none;
+}
+
+/* "No deals match these filters." row */
+.empty-row td {
+  text-align: center;
+  color: var(--text-2);
+  padding: 28px;
+  cursor: default;
+}
+
+/* Previous / Page x of y / Next */
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+/* Disclaimer at the bottom */
+.footnote {
+  color: var(--text-2);
+  font-size: 12px;
+  margin: 18px 0 36px;
+}
+
+
+/* ---------------------------------------------------------------------
+   8. TOOLTIP (box that follows the mouse over a chart bar)
+   --------------------------------------------------------------------- */
+
+.tooltip {
+  position: fixed;
+  z-index: 20;                   /* sits above everything else */
+  pointer-events: none;          /* never blocks the mouse */
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 13px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
+}
+.tooltip strong {
+  display: block;
+  margin-bottom: 2px;
+}
+
+
+/* ---------------------------------------------------------------------
+   9. DEAL POP-UP
+   --------------------------------------------------------------------- */
+
+dialog {
+  width: min(640px, calc(100vw - 32px));
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  padding: 22px 24px;
+}
+
+/* Darkens the page behind the pop-up */
+dialog::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+/* × close button, top-right */
+.dlg-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  margin: 0;
+}
+.dlg-close button {
+  font-size: 22px;
+  line-height: 1;
+  background: none;
+  border: 0;
+  color: var(--text-2);
+  cursor: pointer;
+  padding: 4px 8px;
+}
+
+/* Grey deal title under the issuer name */
+.dlg-sub {
+  color: var(--text-2);
+  margin: 4px 0 16px;
+}
+
+/* "Label   Value" list (Closed, Size, Deal type...) */
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 18px;
+  margin: 0 0 18px;
+}
+.facts dt { color: var(--text-2); }
+.facts dd { margin: 0; }
+
+/* Section headings: EXEMPTIONS RELIED ON, ADVISORS */
+dialog h3 {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-2);
+  margin: 18px 0 6px;
+}
+
+dialog table td {
+  white-space: normal;
+}
+
+
+/* ---------------------------------------------------------------------
+   10. SMALL SCREENS
+   --------------------------------------------------------------------- */
+
+/* Tablets: charts stack, summary boxes go 2 across */
+@media (max-width: 860px) {
+  .charts { grid-template-columns: 1fr; }
+  .kpis { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* Phones: filters 2 per row, smaller numbers */
+@media (max-width: 520px) {
+  .filters label { flex: 1 1 45%; }
+  .filters select { max-width: none; }
+  .kpi-value { font-size: 22px; }
+}
